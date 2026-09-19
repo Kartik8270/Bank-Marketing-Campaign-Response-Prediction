@@ -10,7 +10,7 @@
 
 This project predicts whether a customer is likely to respond to a bank marketing campaign using only information available before outreach begins. The workflow is intentionally designed around a leakage-safe, pre-campaign deployment strategy.
 
-![Application Home](screenshots/01_Home.png)
+![Application Home](screenshots/01_home.png)
 
 ---
 
