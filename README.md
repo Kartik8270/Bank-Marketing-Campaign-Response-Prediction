@@ -10,6 +10,8 @@
 
 This project predicts whether a customer is likely to respond to a bank marketing campaign using only information available before outreach begins. The workflow is intentionally designed around a leakage-safe, pre-campaign deployment strategy.
 
+![Application Home](screenshots/01_Home.png)
+
 ---
 
 ## Project status
@@ -189,11 +191,40 @@ The Streamlit interface is designed for pre-campaign customer prioritization. It
 
 ---
 
-## Recommended use
+## ⚖️ Empirical Proof: Data Leakage & Model Benchmark
 
-Use this tool for pre-campaign targeting only. The model is intended to estimate customer response before the outreach call begins, using variables that are available at that stage.
+To demonstrate why post-contact features cannot be used for pre-campaign targeting, we benchmarked the pipeline under two setups:
 
-The post-contact benchmark remains valuable as a comparison, but it should not be treated as a realistic production setup for campaign targeting.
+- **Model A (Post-Contact / Leaked):** Includes `duration` (call length in seconds).
+- **Model B (Pre-Campaign / Production):** Excludes `duration` (only pre-call signals).
+
+| Model | Post-Contact ROC-AUC (Model A) | Pre-Campaign ROC-AUC (Model B) | Performance Inflation / Gap |
+|---|---:|---:|---:|
+| **CatBoost** | **0.9350** | **0.8032** | **+0.1318** |
+| LightGBM | 0.9322 | 0.8013 | +0.1309 |
+| XGBoost | 0.9338 | 0.7874 | +0.1464 |
+| Random Forest | 0.9280 | 0.7801 | +0.1479 |
+| Logistic Regression | 0.9060 | 0.7654 | +0.1406 |
+
+> **Why this proves leakage:** Including `duration` inflates ROC-AUC by more than 13% across models. Since `duration` is only known after the call starts, it cannot be used in any fair pre-campaign targeting system. The realistic production benchmark is Model B, not Model A.
+
+### Current benchmark visuals
+
+```mermaid
+xychart-beta
+    title "Pre-Campaign ROC-AUC Benchmark"
+    x-axis ["CatBoost", "LightGBM", "XGBoost", "Random Forest", "Logistic Regression"]
+    y-axis "ROC-AUC" 0.70 --> 0.82
+    bar [0.803, 0.801, 0.787, 0.780, 0.765]
+```
+
+```mermaid
+xychart-beta
+    title "Top Model B Feature Importance"
+    x-axis ["day", "poutcome_success", "balance", "age", "contact_unknown", "pdays", "campaign", "month_apr", "housing_yes", "month_jun"]
+    y-axis "Importance" 0 --> 15
+    bar [13.18, 11.95, 7.80, 6.51, 6.15, 5.01, 5.00, 2.95, 2.93, 2.46]
+```
 
 ### Recent update
 

@@ -377,6 +377,7 @@ comparison_df = comparison_df.sort_values(
 ).reset_index(drop=True)
 
 st.subheader("5-Model Pre-Campaign Benchmark")
+st.caption("Updated benchmark: current Model B pre-campaign evaluation")
 
 st.dataframe(
     comparison_df,
@@ -487,6 +488,7 @@ feature_importance_df = pd.DataFrame({
 })
 
 st.subheader("Top 10 Model B Feature Importance")
+st.caption("Updated feature ranking: current Model B pre-campaign importance profile")
 
 st.dataframe(
     feature_importance_df,
