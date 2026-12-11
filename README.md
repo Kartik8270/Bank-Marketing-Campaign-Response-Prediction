@@ -91,6 +91,33 @@ Target column:
 
 ---
 
+## SQL analysis
+
+Create a local SQLite database from the CSV with:
+
+```bash
+python sql/load.py
+```
+
+This creates `bank.db` in the repository root; the database is ignored by Git. Open `bank.db` in DB Browser for SQLite to browse the `bank` table or run the queries in `sql/analysis.sql`.
+
+The queries examine response rates by overall population, job, age, campaign contact count, job within education level, month, previous campaign outcome, and balance group. Results below are from all 45,211 rows in `bank-full.csv`:
+
+| Question | Result | What the bank should do |
+|---|---|---|
+| What is the overall response rate? | 11.70% (5,289 customers) | Use this as a baseline when evaluating future campaigns. |
+| Which jobs respond most? | Students 28.68%; retired customers 22.79%. | Test tailored messaging for these groups, while monitoring response and cost per acquisition. |
+| How does response vary by age? | Customers aged 60+ respond at 33.63%, versus 9.40% for ages 45–59. | Consider a carefully measured outreach pilot for older customers and ensure channels and messaging are suitable. |
+| How does response vary by number of campaign contacts? | 14.60% after one contact, falling to 6.41% for five or more. | Avoid repeated contact without evidence of value; set contact limits and track opt-outs. This is an association, not proof that extra calls cause lower response. |
+| Which jobs lead within education levels? | Retired customers lead for primary (22.39%) and tertiary education (27.60%); students lead for secondary education (29.72%). | Use these combinations as hypotheses for targeted tests, not as fixed rules; groups with fewer than 200 customers are excluded. |
+| Which months have the highest response? | March 51.99%, September 46.46%, December 46.73%, and October 43.77%; each has fewer than 800 customers. | Test seasonal outreach and collect more evidence before scaling, since these high-rate months have relatively small samples. |
+| Does previous campaign outcome matter? | 64.73% after a previous success, compared with 12.61% after failure and 9.16% when outcome is unknown. | Prioritize appropriate follow-up with previously successful customers, subject to consent and contact-frequency rules. |
+| How does response vary by balance? | 15.36% for balances of 1,000–4,999 and 15.49% for 5,000+; 5.58% for negative balances. | Treat balance bands as descriptive signals only; validate any targeting strategy and avoid assuming balance causes response. |
+
+A Pearson chi-square test of independence found that response differs by job (`χ²(11) = 836.11`, `p = 3.34 × 10⁻¹⁷²`). This is strong evidence of an association in this dataset, not evidence that job causes a response. The query definitions and balance boundaries are in `sql/analysis.sql`.
+
+---
+
 ## Five-model benchmark
 
 The current benchmark evaluates the following models with the same fixed 5-fold stratified split:
@@ -186,6 +213,8 @@ The Streamlit interface is designed for pre-campaign customer prioritization. It
 - `final_model_cb_tuned.pkl` — final tuned CatBoost model
 - `Feature_columns.pkl` — exact feature order used by the model
 - `bank-full.csv` — bank marketing dataset
+- `sql/load.py` — creates the local SQLite database from the CSV
+- `sql/analysis.sql` — descriptive response-rate queries
 - `requirements.txt` — project dependencies
 - `README.md` — project overview and methodology
 
